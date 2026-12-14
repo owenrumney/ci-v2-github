@@ -38,12 +38,9 @@ jobs:
           KEY: ${{ matrix.key }}
       - uses: infracost/actions/scan@v5.0.2
         with:
-          api-key: ${{ secrets.IFRACOST_DEV_CLI_TOKEN }}
+          api-key: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
           path: .
         env:
-          INFRACOST_CLI_DASHBOARD_ENDPOINT: https://dashboard.api.dev.infracost.io
-          INFRACOST_CLI_PRICING_ENDPOINT: https://pricing.api.dev.infracost.io
-          INFRACOST_CLI_EVENTS_ENDPOINT: https://pricing.api.dev.infracost.io
           GIT_CONFIG_COUNT: ${{ matrix.count }}
           GIT_CONFIG_KEY_0: ${{ steps.gitauth.outputs.key }}
           GIT_CONFIG_VALUE_0: ${{ steps.gitauth.outputs.value }}
