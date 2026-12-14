@@ -1,0 +1,4 @@
+# TRK-1800: a private remote base. Only the git config token in
+# .github/workflows/gitauth-test.yml can read it.
+resources:
+  - https://github.com/owenrumney/gitauth-fixture//app?ref=main
