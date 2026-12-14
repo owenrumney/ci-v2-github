@@ -1,0 +1,54 @@
+# TRK-1800: private kustomize base fetched with git config auth, as in
+# infracost/actions#318. "none" is the control and must fail to fetch.
+name: gitauth-test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - auth: none
+            count: "0"
+          - auth: extraheader
+            count: "1"
+            key: http.https://github.com/.extraheader
+          - auth: insteadof
+            count: "1"
+            key: url.https://x-access-token:TOKEN@github.com/.insteadOf
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: base }
+      - uses: actions/checkout@v4
+        with: { path: head }
+      - id: gitauth
+        run: |
+          a=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$a"
+          if [ "$AUTH" = insteadof ]; then
+            echo "key=${KEY/TOKEN/$TOKEN}" >> "$GITHUB_OUTPUT"
+            echo "value=https://github.com/" >> "$GITHUB_OUTPUT"
+          else
+            echo "key=$KEY" >> "$GITHUB_OUTPUT"
+            echo "value=AUTHORIZATION: basic $a" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          TOKEN: ${{ secrets.GITAUTH_TOKEN }}
+          AUTH: ${{ matrix.auth }}
+          KEY: ${{ matrix.key }}
+      - uses: infracost/actions/diff@v5.0.2
+        with:
+          api-key: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
+          base-path: base
+          head-path: head
+        env:
+          INFRACOST_CLI_DASHBOARD_ENDPOINT: https://dashboard.api.dev.infracost.io
+          INFRACOST_CLI_PRICING_ENDPOINT: https://pricing.api.dev.infracost.io
+          INFRACOST_CLI_EVENTS_ENDPOINT: https://pricing.api.dev.infracost.io
+          GIT_CONFIG_COUNT: ${{ matrix.count }}
+          GIT_CONFIG_KEY_0: ${{ steps.gitauth.outputs.key }}
+          GIT_CONFIG_VALUE_0: ${{ steps.gitauth.outputs.value }}
+          GIT_TERMINAL_PROMPT: 0
