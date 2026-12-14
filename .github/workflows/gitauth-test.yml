@@ -38,7 +38,7 @@ jobs:
           KEY: ${{ matrix.key }}
       - uses: infracost/actions/scan@v5.0.2
         with:
-          api-key: ${{ secrets.INFRACOST_DEV_CLI_TOKEN }}
+          api-key: ${{ secrets.IFRACOST_DEV_CLI_TOKEN }}
           path: .
         env:
           INFRACOST_CLI_DASHBOARD_ENDPOINT: https://dashboard.api.dev.infracost.io
